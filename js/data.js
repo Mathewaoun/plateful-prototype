@@ -101,3 +101,5 @@ Object.assign(T.fr,{aiKey:"L'analyse de photo n'est pas encore configurée : la 
  noAI:"Connectez-vous pour analyser vos photos, ou essayez un repas d'exemple ci-dessous."});
 Object.assign(T.en,{aiSlow:"The photo analysis took too long. Try again, or try a sample meal.",aiModel:"The AI service couldn't read this photo. Try another photo or a sample meal."});
 Object.assign(T.fr,{aiSlow:"L'analyse de la photo a pris trop de temps. Réessayez ou essayez un exemple.",aiModel:"Le service d'IA n'a pas pu lire cette photo. Essayez une autre photo ou un exemple."});
+Object.assign(T.en,{retry:"The AI is busy, trying again automatically…"});
+Object.assign(T.fr,{retry:"L'IA est occupée, nouvel essai automatique…"});

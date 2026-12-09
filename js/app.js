@@ -176,13 +176,23 @@ async function prep(file){
   tc.getContext("2d").drawImage(bm,(bm.width-ts)/2,(bm.height-ts)/2,ts,ts,0,0,112,112);
   return{blob:await new Promise(r=>c.toBlob(r,"image/jpeg",.85)),url:c.toDataURL("image/jpeg",.85),ar:c.width/c.height,thumb:tc.toDataURL("image/jpeg",.7)};
 }
-// Two ways to analyse a real photo: the Claude-hosted page (sample) or the website's Supabase Edge Function (DB.analyze).
+// Two ways to analyse a real photo. 1) Our own server function (DB.analyze -> Gemini): free, doesn't depend on anyone's Claude usage,
+// so it's always tried first. 2) The Claude-hosted page (sample), used only if the server can't answer.
+// Busy/network/slow errors are retried once automatically before the user sees an error.
+const RETRY=["rate_limited","model_error","network","timeout","server_error"];
+async function viaServer(p){const r=await DB.analyze(p.url.split(",")[1],lang);if(!r?.result){const e=new Error("model_error");e.code="model_error";throw e}return r.result}
 async function detect(p){
-  if(sample)return sample.json(PROMPT(),{images:[p.blob],modelTier:"default"});
-  const r=await DB.analyze(p.url.split(",")[1],lang);return r?.result;
+  let err=null;
+  if(DB.canAnalyze()){
+    try{return await viaServer(p)}catch(e){err=e}
+    if(!sample&&RETRY.includes(err?.code)){status(t("retry"));await new Promise(r=>setTimeout(r,8000));
+      try{return await viaServer(p)}catch(e){err=e}}
+  }
+  if(sample){try{return await sample.json(PROMPT(),{images:[p.blob],modelTier:"default"})}catch(e){err=err||e}}
+  throw err||Object.assign(new Error("fail"),{code:"fail"});
 }
 async function analyse(p){
-  if(!sample&&!DB.canAnalyze()){status(t("noAI"),1);return}
+  if(!sample&&!DB.canAnalyze()){status(t("noAI"),1);$("[data-s]")?.scrollIntoView?.({behavior:"smooth",block:"center"});return}
   const sc=document.createElement("div");sc.className="scan";$("#shot").append(sc);status(t("detecting"));pipe(1);
   try{
     const t0=performance.now(),out=await detect(p),ms=performance.now()-t0;sc.remove();
