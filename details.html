@@ -68,7 +68,7 @@
     <div class="view" id="v-profile" hidden>
       <h1 class="dateh" data-k="profile">Profile</h1>
       <div class="acct"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.5 4.5-6.5 8-6.5s6.5 2 8 6.5"/></svg></div><div><b id="accName"></b><div class="meta" id="accEmail"></div><div class="mode" id="accMode"></div></div></div>
-      <label class="field"><span data-k="dailyGoal">Daily calorie goal</span><span class="goalrow"><input type="number" id="goalIn" min="1000" max="5000" step="50" inputmode="numeric"> <span class="meta">kcal</span></span></label>
+      <label class="field"><span data-k="dailyGoal">Daily calorie goal</span><span class="goalrow"><input type="number" id="goalIn" min="1000" max="5000" step="50" inputmode="numeric"> <span class="meta">cal</span></span></label>
       <h2 class="sec" data-k="privacy">Privacy and model training</h2>
       <label class="sw"><input type="checkbox" id="consent"><span data-k="consent"></span></label>
       <div class="note" id="fb"></div>
@@ -90,7 +90,7 @@
       <div class="slide"><div class="art" id="art0"></div><h2 data-k="o1t"></h2><p data-k="o1b"></p></div>
       <div class="slide"><div class="art" id="art1"></div><h2 data-k="o2t"></h2><p data-k="o2b"></p></div>
       <div class="slide"><div class="art art3"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" class="rtrack"/><circle cx="60" cy="60" r="46" class="rfill" style="stroke-dasharray:289;stroke-dashoffset:95"/></svg></div><h2 data-k="o3t"></h2><p data-k="o3b"></p>
-        <label class="field"><span data-k="dailyGoal"></span><span class="goalrow"><input type="number" id="onbGoal" min="1000" max="5000" step="50" value="2200" inputmode="numeric"> <span class="meta">kcal</span></span></label></div>
+        <label class="field"><span data-k="dailyGoal"></span><span class="goalrow"><input type="number" id="onbGoal" min="1000" max="5000" step="50" value="2200" inputmode="numeric"> <span class="meta">cal</span></span></label></div>
     </div>
     <div class="dots" id="dots"><i></i><i></i><i></i></div>
     <div class="onbnav"><button class="btn ghost" id="skip" data-k="skip"></button><button class="btn pri" id="next" data-k="next"></button></div>
@@ -125,7 +125,7 @@
     <li data-p="1"><div><h3>AI ingredient detection</h3><p>Every visible ingredient gets its own box, not just "salad". Prototype uses a vision model; production uses a segmentation model on Amazon SageMaker.</p></div></li>
     <li data-p="2"><div><h3>Auto-calibration</h3><p>Real-world scale estimated from the scene itself, with no reference object (RFB §6). Gives cm per pixel.</p></div></li>
     <li data-p="3"><div><h3>Area → volume</h3><p>Area = box × coverage × cm². Volume = area × depth, assuming the surface continues down uniformly (RFB §4).</p></div></li>
-    <li data-p="4"><div><h3>Volume → weight → kcal</h3><p>Density table gives grams; nutrition table gives kcal per 100 g. Total = sum over ingredients (RFB §5).</p></div></li>
+    <li data-p="4"><div><h3>Volume → weight → cal</h3><p>Density table gives grams; nutrition table gives cal per 100 g. Total = sum over ingredients (RFB §5).</p></div></li>
     <li data-p="5"><div><h3>User correction → incremental training</h3><p>Edits are queued as labelled samples to fine-tune the model incrementally, not retrain from scratch (RFB §9).</p></div></li>
   </ol>
 
@@ -147,7 +147,7 @@
           <text x="330" y="58">S3 images</text><text x="330" y="74" font-size="11">event trigger</text>
           <text x="470" y="58">SQS queue</text><text x="470" y="74" font-size="11">millions/day</text>
           <text x="470" y="158">SageMaker</text><text x="470" y="174" font-size="11">detect + segment</text>
-          <text x="330" y="158">Lambda</text><text x="330" y="174" font-size="11">volume → kcal</text>
+          <text x="330" y="158">Lambda</text><text x="330" y="174" font-size="11">volume → cal</text>
           <text x="190" y="158">DynamoDB</text><text x="190" y="174" font-size="11">meal log</text>
           <text x="580" y="78">Incremental</text><text x="580" y="94" font-size="11">fine-tuning</text>
         </g>
@@ -162,7 +162,7 @@
     <tbody>
       <tr><td>FR1</td><td>Detect every visible ingredient</td><td>Salad sample splits into lettuce, tomato, carrot, cucumber</td></tr>
       <tr><td>FR2</td><td>Auto-calibration, no reference object</td><td>Scale shown per photo, estimated from the scene</td></tr>
-      <tr><td>FR3</td><td>Area → volume → weight → kcal, summed</td><td>Formula line under each ingredient</td></tr>
+      <tr><td>FR3</td><td>Area → volume → weight → cal, summed</td><td>Formula line under each ingredient</td></tr>
       <tr><td>FR4</td><td>Uniform distribution below the surface</td><td>Bean soup sample: bean share of surface applied to full depth</td></tr>
       <tr><td>FR5</td><td>Incremental training</td><td>Corrections build the training queue (Today tab)</td></tr>
       <tr><td>FR6</td><td>History and correction</td><td>Tap any ingredient to fix it; Today tab keeps the log</td></tr>
@@ -210,7 +210,7 @@
       <tr><td>Calculation</td><td>Same formulas as production</td><td>Same formulas, in AWS Lambda</td></tr>
     </tbody>
   </table>
-  <p class="meta" style="margin-top:12px">Sample meals are drawn illustrations with pre-computed detections, so the demo works without a network. Density and kcal values are typical reference figures; production uses the Canadian Nutrient File (H4). Expenditure is sample data.</p>
+  <p class="meta" style="margin-top:12px">Sample meals are drawn illustrations with pre-computed detections, so the demo works without a network. Density and cal values are typical reference figures; production uses the Canadian Nutrient File (H4). Expenditure is sample data.</p>
   <p class="meta">SEG 4505, Group 10: Melanie Malek, Henry Saber, Michael Haddad, Mathew Aoun.</p>
 </section>
 </div>
