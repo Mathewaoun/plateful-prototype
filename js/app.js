@@ -68,7 +68,7 @@ function renderToday(newId){
   $("#meals").innerHTML=ms.length?ms.slice().reverse().map(m=>mealRow(m,m.id==newId)).join(""):`<li class="emptym">${t("noMealsToday")}</li>`;
 }
 const thumbOf=m=>m.thumb?`<img class="thumb" src="${esc(m.thumb)}" alt="">`:m.si>=0?`<img class="thumb" src="${sampleImg(m.si)}" alt="">`:`<span class="thumb">${esc(nm(m.dish).charAt(0))}</span>`;
-const mealRow=(m,isNew)=>`<li class="${isNew?"new":""}">${thumbOf(m)}<div><div class="slotl">${t("slot")[m.slot]} · ${esc(new Date(m.iso).toLocaleTimeString(lang=="fr"?"fr-CA":"en-CA",{hour:"2-digit",minute:"2-digit"}))}</div><div class="dn">${esc(nm(m.dish))}</div><div class="mm">P ${r0(m.P||0)} · C ${r0(m.C||0)} · F ${r0(m.F||0)} g</div></div><span class="k">${fmt(m.kcal)} kcal</span></li>`;
+const mealRow=(m,isNew)=>`<li class="${isNew?"new":""}">${thumbOf(m)}<div><div class="slotl">${t("slot")[m.slot]} · ${esc(new Date(m.iso).toLocaleTimeString(lang=="fr"?"fr-CA":"en-CA",{hour:"2-digit",minute:"2-digit"}))}</div><div class="dn">${esc(nm(m.dish))}</div><div class="mm">P ${r0(m.P||0)} · C ${r0(m.C||0)} · F ${r0(m.F||0)} g</div></div><span class="k">${fmt(m.kcal)} cal</span></li>`;
 
 // ---------- Week ----------
 let chartGoal=()=>{};addEventListener("resize",()=>chartGoal());
@@ -78,14 +78,14 @@ function renderWeek(){
     on=logged.filter(x=>Math.abs(x.kcal-goal)<=goal*.1).length;let streak=0;for(let i=6;i>=0&&days[i].ms.length;i--)streak++;
   $("#stats").innerHTML=[[fmt(avg),"kcal · "+t("avg")],[`${on}/7`,t("onTarget")],[`${streak}`,t("daysU")+" · "+t("streak")]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${esc(s)}</span></div>`).join("");
   const max=Math.max(goal*1.3,...days.map(x=>x.kcal)),loc=lang=="fr"?"fr-CA":"en-CA";
-  $("#chart").setAttribute("aria-label",days.map(x=>`${x.d.toLocaleDateString(loc,{weekday:"short"})} ${r0(x.kcal)} kcal`).join(", "));
+  $("#chart").setAttribute("aria-label",days.map(x=>`${x.d.toLocaleDateString(loc,{weekday:"short"})} ${r0(x.kcal)} cal`).join(", "));
   $("#chart").innerHTML=days.map((x,i)=>{const c=!x.kcal?"":x.kcal>goal*1.1?"over":x.kcal<goal*.9?"under":"";
     return`<div class="col${i==6?" today":""}"><em>${x.kcal?fmt(x.kcal):""}</em><div class="bw"><i class="${c}" style="height:0" data-h="${x.kcal/max*100}"></i></div><span>${esc(x.d.toLocaleDateString(loc,{weekday:"short"}))}</span></div>`}).join("")
     +`<div class="gline" id="gline"><span>${t("goalLine")} ${fmt(goal)}</span></div>`;
   const placeGoal=()=>{const bw=$("#chart .bw"),c=$("#chart");if(!bw)return;const r=bw.getBoundingClientRect(),cr=c.getBoundingClientRect();
     $("#gline").style.top=(r.top-cr.top+r.height*(1-goal/max))+"px"};placeGoal();chartGoal=placeGoal;
   requestAnimationFrame(()=>requestAnimationFrame(()=>$$("#chart i").forEach(i=>i.style.height=i.dataset.h+"%")));
-  $("#days").innerHTML=days.slice().reverse().filter(x=>x.ms.length).map(x=>`<li><span>${esc(x.d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"short"}))} · ${x.ms.length} ${lang=="fr"?"repas":x.ms.length==1?"meal":"meals"}</span><b>${fmt(x.kcal)} kcal</b></li>`).join("");
+  $("#days").innerHTML=days.slice().reverse().filter(x=>x.ms.length).map(x=>`<li><span>${esc(x.d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"short"}))} · ${x.ms.length} ${lang=="fr"?"repas":x.ms.length==1?"meal":"meals"}</span><b>${fmt(x.kcal)} cal</b></li>`).join("");
 }
 
 // ---------- Profile: goal, consent (privacy NFR), training queue (FR5), API payload (H15) ----------
@@ -112,9 +112,9 @@ function render(animate){
     b.style.cssText=`left:${x*100}%;top:${y*100}%;width:${w*100}%;height:${h*100}%;--d:${animate?i*.18:0}s`;const s=document.createElement("span");s.textContent=dn(it);b.append(s);shot.append(b)});
   placeLabels(shot);
   const dish=nm(m.dish);
-  $("#result").innerHTML=`<div class="total"><div><div class="meta">${esc(dish)}</div><b id="mealK">0</b> <span class="meta">kcal</span></div><div class="meta" style="text-align:right">${r0(m.grams)} ${t("total")}<br>${t("wide",r0(m.image_width_cm))}</div></div>${macros(m)}
-  <ul class="items">${m.items.map((it,i)=>`<li data-i="${i}" tabindex="0"><span class="nm">${esc(dn(it))}<span class="tag ${it.src=="aiest"?"ai":""}">${t(it.src)}</span></span><span class="kc">${r0(it.kcal)} kcal</span>
-   ${it.confidence<.75&&!it.manual?`<span class="calc err">${t("low")}</span>`:""}<span class="calc">${it.manual?`${r0(it.g)} g (${t("corr")})`:`${r0(it.area)} cm² × ${it.thickness_cm} cm = ${r0(it.vol)} cm³ × ${it.rho} g/cm³ = ${it.checked?`${r0(it.g0)} g → ${r0(it.g)} g (${t("pcheck")})`:`${r0(it.g)} g`}`} · ${it.k100} kcal/100 g · P ${r1(it.p)} / C ${r1(it.c)} / F ${r1(it.f)} g · ${r0(it.confidence*100)} % ${t("sure")}</span></li>`).join("")}</ul>
+  $("#result").innerHTML=`<div class="total"><div><div class="meta">${esc(dish)}</div><b id="mealK">0</b> <span class="meta">Calories</span></div><div class="meta" style="text-align:right">${r0(m.grams)} ${t("total")}<br>${t("wide",r0(m.image_width_cm))}</div></div>${macros(m)}
+  <ul class="items">${m.items.map((it,i)=>`<li data-i="${i}" tabindex="0"><span class="nm">${esc(dn(it))}<span class="tag ${it.src=="aiest"?"ai":""}">${t(it.src)}</span></span><span class="kc">${r0(it.kcal)} cal</span>
+   ${it.confidence<.75&&!it.manual?`<span class="calc err">${t("low")}</span>`:""}<span class="calc">${it.manual?`${r0(it.g)} g (${t("corr")})`:`${r0(it.area)} cm² × ${it.thickness_cm} cm = ${r0(it.vol)} cm³ × ${it.rho} g/cm³ = ${it.checked?`${r0(it.g0)} g → ${r0(it.g)} g (${t("pcheck")})`:`${r0(it.g)} g`}`} · ${it.k100} cal/100 g · P ${r1(it.p)} / C ${r1(it.c)} / F ${r1(it.f)} g · ${r0(it.confidence*100)} % ${t("sure")}</span></li>`).join("")}</ul>
   <div class="note">${m.ms?t("time",(m.ms/1000).toFixed(1)):""}${t("tap")} ${esc(m.not_visible_note||t("hidden"))}. ${t("calib",r0((m.calibration_confidence||.8)*100))}</div>`;
   countUp($("#mealK"),m.total);
   const add=$("#add");add.hidden=false;add.disabled=false;add.textContent=t("logBtn",t("slot")[slotOf(Date.now())]);
