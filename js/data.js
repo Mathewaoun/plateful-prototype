@@ -103,3 +103,5 @@ Object.assign(T.en,{aiSlow:"The photo analysis took too long. Try again, or try 
 Object.assign(T.fr,{aiSlow:"L'analyse de la photo a pris trop de temps. Réessayez ou essayez un exemple.",aiModel:"Le service d'IA n'a pas pu lire cette photo. Essayez une autre photo ou un exemple."});
 Object.assign(T.en,{retry:"The AI is busy, trying again automatically…"});
 Object.assign(T.fr,{retry:"L'IA est occupée, nouvel essai automatique…"});
+Object.assign(T.en,{pcheck:"portion check"});
+Object.assign(T.fr,{pcheck:"vérif. de portion"});

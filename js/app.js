@@ -114,7 +114,7 @@ function render(animate){
   const dish=nm(m.dish);
   $("#result").innerHTML=`<div class="total"><div><div class="meta">${esc(dish)}</div><b id="mealK">0</b> <span class="meta">kcal</span></div><div class="meta" style="text-align:right">${r0(m.grams)} ${t("total")}<br>${t("wide",r0(m.image_width_cm))}</div></div>${macros(m)}
   <ul class="items">${m.items.map((it,i)=>`<li data-i="${i}" tabindex="0"><span class="nm">${esc(dn(it))}<span class="tag ${it.src=="aiest"?"ai":""}">${t(it.src)}</span></span><span class="kc">${r0(it.kcal)} kcal</span>
-   ${it.confidence<.75&&!it.manual?`<span class="calc err">${t("low")}</span>`:""}<span class="calc">${it.manual?`${r0(it.g)} g (${t("corr")})`:`${r0(it.area)} cm² × ${it.thickness_cm} cm = ${r0(it.vol)} cm³ × ${it.rho} g/cm³ = ${r0(it.g)} g`} · ${it.k100} kcal/100 g · P ${r1(it.p)} / C ${r1(it.c)} / F ${r1(it.f)} g · ${r0(it.confidence*100)} % ${t("sure")}</span></li>`).join("")}</ul>
+   ${it.confidence<.75&&!it.manual?`<span class="calc err">${t("low")}</span>`:""}<span class="calc">${it.manual?`${r0(it.g)} g (${t("corr")})`:`${r0(it.area)} cm² × ${it.thickness_cm} cm = ${r0(it.vol)} cm³ × ${it.rho} g/cm³ = ${it.checked?`${r0(it.g0)} g → ${r0(it.g)} g (${t("pcheck")})`:`${r0(it.g)} g`}`} · ${it.k100} kcal/100 g · P ${r1(it.p)} / C ${r1(it.c)} / F ${r1(it.f)} g · ${r0(it.confidence*100)} % ${t("sure")}</span></li>`).join("")}</ul>
   <div class="note">${m.ms?t("time",(m.ms/1000).toFixed(1)):""}${t("tap")} ${esc(m.not_visible_note||t("hidden"))}. ${t("calib",r0((m.calibration_confidence||.8)*100))}</div>`;
   countUp($("#mealK"),m.total);
   const add=$("#add");add.hidden=false;add.disabled=false;add.textContent=t("logBtn",t("slot")[slotOf(Date.now())]);
@@ -158,7 +158,7 @@ $$("[data-s]").forEach(b=>b.onclick=()=>{
 
 // Live AI detection (FR1, FR2): the image goes to a vision model; the measurement maths stays in calc.js.
 const PROMPT=()=>`You are the food-recognition module of a vision-based dietary assessment app. Analyse the meal photo and return ONLY JSON, no prose:
-{"dish":string,"image_width_cm":number,"calibration_confidence":number,"not_visible_note":string,"items":[{"name":string,"bbox":[x,y,w,h],"coverage":number,"thickness_cm":number,"confidence":number,"density_g_cm3":number,"kcal_per_100g":number,"protein_g":number,"carbs_g":number,"fat_g":number}]}
+{"dish":string,"image_width_cm":number,"calibration_confidence":number,"not_visible_note":string,"items":[{"name":string,"bbox":[x,y,w,h],"coverage":number,"thickness_cm":number,"confidence":number,"density_g_cm3":number,"kcal_per_100g":number,"protein_g":number,"carbs_g":number,"fat_g":number,"portion_g":number}]}
 Rules:
 - List EVERY visually distinct ingredient separately (a salad becomes lettuce, tomato, carrot...). Max 12 items.
 - "name": short common ENGLISH food name, e.g. "white rice", "cherry tomato", "kidney beans". "dish" and "not_visible_note" in ${lang=="fr"?"French":"English"}.
@@ -166,6 +166,8 @@ Rules:
 - coverage = fraction (0-1) of the bbox area actually occupied by that food as seen from above.
 - thickness_cm = average depth of that food. Assume what is visible on the surface continues uniformly to the bottom (for solids in soup, use the liquid depth).
 - protein_g, carbs_g, fat_g are per 100 g.
+- portion_g = your direct estimate of how many grams of that item are on the plate (a normal burger bun is about 80 g, a beef patty about 110-150 g).
+- Boxes must be tight around ONLY that ingredient. If the photo is a side view, thickness_cm is the depth front-to-back.
 - image_width_cm = real-world width the photo covers, auto-calibrated from scene geometry (plate/bowl/table proportions, perspective, typical phone distance). Never rely on coins, hands or cards.
 - not_visible_note = short list of likely hidden items (oil, salt, butter, sauce) you cannot measure.
 - If the image is not food, return {"dish":"not food","items":[]}.`;
@@ -199,7 +201,7 @@ async function analyse(p){
     if(!out||!Array.isArray(out.items)||!out.items.length){status(out?.dish=="not food"?t("notFood"):t("none"),1);return}
     const cl=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
     cur={ms,dish:String(out.dish||t("meal")),image_width_cm:cl(out.image_width_cm,8,120,35),calibration_confidence:cl(out.calibration_confidence,0,1,.6),not_visible_note:String(out.not_visible_note||""),
-      items:out.items.slice(0,12).map(i=>({name:String(i.name||"food").toLowerCase(),bbox:(Array.isArray(i.bbox)?i.bbox:[0,0,1,1]).concat([0,0,1,1]).slice(0,4).map(v=>cl(v,0,1,0)),coverage:cl(i.coverage,.02,1,.7),thickness_cm:cl(i.thickness_cm,.1,15,2),confidence:cl(i.confidence,0,1,.7),density_g_cm3:cl(i.density_g_cm3,.05,2,1),kcal_per_100g:cl(i.kcal_per_100g,0,900,100),protein_g:cl(i.protein_g,0,100,0),carbs_g:cl(i.carbs_g,0,100,0),fat_g:cl(i.fat_g,0,100,0)}))};
+      items:out.items.slice(0,12).map(i=>({name:String(i.name||"food").toLowerCase(),bbox:(Array.isArray(i.bbox)?i.bbox:[0,0,1,1]).concat([0,0,1,1]).slice(0,4).map(v=>cl(v,0,1,0)),coverage:cl(i.coverage,.02,1,.7),thickness_cm:cl(i.thickness_cm,.1,15,2),confidence:cl(i.confidence,0,1,.7),density_g_cm3:cl(i.density_g_cm3,.05,2,1),kcal_per_100g:cl(i.kcal_per_100g,0,900,100),protein_g:cl(i.protein_g,0,100,0),carbs_g:cl(i.carbs_g,0,100,0),fat_g:cl(i.fat_g,0,100,0),portion_g:cl(i.portion_g,0,2000,0)}))};
     status(t("found",cur.items.length));pipe(2);setTimeout(()=>render(true),200);
   }catch(err){sc.remove();const c=err?.code||err?.message;
     status(c=="rate_limited"?t("rate"):c=="not_granted"?t("declined"):c=="missing_key"||c=="bad_key"?t("aiKey"):c=="no_function"?t("aiFn"):c=="network"?t("eNet"):c=="timeout"?t("aiSlow"):c=="model_error"?t("aiModel"):t("fail"),1)}
